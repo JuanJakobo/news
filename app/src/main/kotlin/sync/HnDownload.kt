@@ -34,39 +34,31 @@ class HnDownload(
         runCatching {
             current = 0;
             val parentEntry = parseEntry(api.getItem(commentId), mfEntryId)
-            if (parentEntry != null){
                 _state.update { State.StartSync(current, (parentEntry.descendants ?: 0).toInt(), parentEntry.title ?: "") }
-
                 insertItemsIntoDB(parentEntry, mfEntryId,true)
                 _state.update { State.Updated(mfEntryId, true) }
-            }else{
-                _state.update { State.FailedToSync("Failed to download. Parent is empty.") }
-            }
         }.onFailure {
             _state.update { State.FailedToSync("Failed to sync comments. \n ${it}")}
         }
     }
 
-    private fun parseEntry(hnEntryJson: HnEntryJson, mfEntryId: String): HnEntry?{
-        if (hnEntryJson.deleted == null) {
-            val d: List<Long> = hnEntryJson.kids ?: emptyList()
-            val y: String = d.joinToString()
-            return HnEntry(
-                hnEntryJson.by,
-                hnEntryJson.id,
-                hnEntryJson.parent,
-                hnEntryJson.time,
-                hnEntryJson.type,
-                hnEntryJson.text,
-                hnEntryJson.dead ?: false,
-                y,
-                hnEntryJson.title,
-                hnEntryJson.descendants,
-                mfEntryId
-            )
-        }else{
-            return null
-        }
+    private fun parseEntry(hnEntryJson: HnEntryJson, mfEntryId: String): HnEntry{
+        val text = if (hnEntryJson.deleted == null) hnEntryJson.text else "[deleted]"
+        val by = if (hnEntryJson.by != null) hnEntryJson.by else "[unknown]"
+        val kids: List<Long> = hnEntryJson.kids ?: emptyList()
+        return HnEntry(
+            by,
+            hnEntryJson.id,
+            hnEntryJson.parent,
+            hnEntryJson.time,
+            hnEntryJson.type,
+            text,
+            hnEntryJson.dead ?: false,
+            kids.joinToString(),
+            hnEntryJson.title,
+            hnEntryJson.descendants,
+            mfEntryId
+        )
     }
 
     suspend fun insertItemsIntoDB(parentEntry: HnEntry, mfEntryId: String, getKids: Boolean){
@@ -89,12 +81,7 @@ class HnDownload(
             _state.update { State.InitialSync(current, 0) }
             if (!hnEntriesRepo.entryExists(commentId)) {
                 val parentEntry = parseEntry(api.getItem(commentId), mfEntryId)
-                if (parentEntry != null){
-                    insertItemsIntoDB(parentEntry, mfEntryId, false)
-                }
-                else{
-                    _state.update { State.FailedToSync("Failed to download. Parent is empty.") }
-                }
+                insertItemsIntoDB(parentEntry, mfEntryId, false)
             } else {
                 val parentEntry = hnEntriesRepo.selectById(commentId).first()!!
                 insertItemsIntoDB(parentEntry, mfEntryId,false)
