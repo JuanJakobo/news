@@ -16,7 +16,7 @@ class EntriesRepositoryTest {
     @Test
     fun selectById(): Unit = runBlocking {
         val db = testDb()
-        val repo = EntriesRepo(db = db, api = mockk())
+        val repo = EntriesRepo(db = db, api = mockk(), hnEntriesRepo = mockk())
         val entries = listOf(entry(), entry(), entry())
         entries.forEach { db.entryQueries.insertOrReplace(it) }
         val randomEntry = entries.random()
@@ -27,7 +27,7 @@ class EntriesRepositoryTest {
     fun selectByReadAndBookmarked(): Unit = runBlocking {
         val db = testDb()
         val feed = db.insertRandomFeed()
-        val repo = EntriesRepo(db = db, api = mockk())
+        val repo = EntriesRepo(db = db, api = mockk(), hnEntriesRepo = mockk())
 
         val entries = listOf(
             entryWithoutContent().copy(feed_id = feed.id, ext_read = true, ext_bookmarked = true),

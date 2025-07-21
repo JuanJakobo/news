@@ -88,6 +88,7 @@ class EnclosuresModelTest {
         val entriesRepo = EntriesRepo(
             api = mockk(),
             db = db,
+            hnEntriesRepo =  mockk()
         )
 
         val model = EnclosuresModel(

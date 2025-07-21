@@ -12,6 +12,7 @@ import db.EntryWithoutContent
 import db.Feed
 import db.SelectAllLinksPublishedAndTitle
 import db.SelectByQuery
+import hnentries.HnEntriesRepo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -23,6 +24,7 @@ import java.time.OffsetDateTime
 
 @Single
 class EntriesRepo(
+    private val hnEntriesRepo: HnEntriesRepo,
     private val api: Api,
     private val db: Db,
 ) {
@@ -135,11 +137,17 @@ class EntriesRepo(
         bookmarked: Boolean,
         bookmarkedSynced: Boolean,
     ) {
+
+        if (!bookmarked){
+            hnEntriesRepo.deleteByEntryId(id)
+        }
+
         withContext(Dispatchers.IO) {
             db.entryQueries.updateBookmarkedAndBookmaredSynced(
                 id = id,
                 ext_bookmarked = bookmarked,
                 ext_bookmarked_synced = bookmarkedSynced,
+                downloaded = false
             )
         }
     }

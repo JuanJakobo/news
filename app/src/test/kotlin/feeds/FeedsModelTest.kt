@@ -35,7 +35,7 @@ class FeedsModelTest {
         val db = testDb()
         val confRepo = ConfRepo(db)
         val feedsRepo = FeedsRepo(mockk(), db)
-        val entriesRepo = EntriesRepo(mockk(), db)
+        val entriesRepo = EntriesRepo(mockk(), mockk(), db)
 
         val model = FeedsModel(
             confRepo = confRepo,

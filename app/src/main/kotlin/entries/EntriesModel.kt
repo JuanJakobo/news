@@ -30,7 +30,6 @@ class EntriesModel(
     private val confRepo: ConfRepo,
     private val entriesRepo: EntriesRepo,
     val hnDownload: HnDownload,
-    private val hnEntriesRepo: HnEntriesRepo,
     private val feedsRepo: FeedsRepo,
     private val newsApiSync: Sync,
 ) : ViewModel() {
@@ -189,11 +188,8 @@ class EntriesModel(
             entriesRepo.updateBookmarkedAndBookmaredSynced(
                 id = entryId,
                 bookmarked = bookmarked,
-                bookmarkedSynced = false
+                bookmarkedSynced = false,
             )
-            if (!bookmarked){
-                hnEntriesRepo.deleteByEntryId(entryId)
-            }
 
             newsApiSync.run(
                 Sync.Args(
