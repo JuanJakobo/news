@@ -92,7 +92,7 @@ class EntriesFragment : Fragment(), OnItemReselectedListener {
             }
 
             if (!requireArguments().containsKey("filter")) {
-                requireArguments().putParcelable("filter", EntriesFilter.NotBookmarked)
+                requireArguments().putParcelable("filter", EntriesFilter.Bookmarked)
             }
 
             _binding = FragmentEntriesBinding.inflate(inflater, container, false)
