@@ -176,31 +176,36 @@ class EntriesRepo(
             val unsyncedReadEntries = unsyncedEntries.filter { it.ext_read }
 
             if (unsyncedReadEntries.isNotEmpty()) {
-                api.markEntriesAsRead(
+                if(api.markEntriesAsRead(
                     entriesIds = unsyncedReadEntries.map { it.id },
                     read = true,
-                )
+                ).isSuccess)
+                {
+                    db.entryQueries.transaction {
+                        unsyncedReadEntries.forEach {
+                            db.entryQueries.updateReadSynced(true, it.id)
+                        }
+                }
 
-                db.entryQueries.transaction {
-                    unsyncedReadEntries.forEach {
-                        db.entryQueries.updateReadSynced(true, it.id)
-                    }
                 }
             }
 
             val unsyncedUnreadEntries = unsyncedEntries.filter { !it.ext_read }
 
             if (unsyncedUnreadEntries.isNotEmpty()) {
-                api.markEntriesAsRead(
+                if (api.markEntriesAsRead(
                     entriesIds = unsyncedUnreadEntries.map { it.id },
                     read = false,
-                )
-
-                db.entryQueries.transaction {
-                    unsyncedUnreadEntries.forEach {
-                        db.entryQueries.updateReadSynced(true, it.id)
+                ).isSuccess)
+                {
+                    db.entryQueries.transaction {
+                        unsyncedUnreadEntries.forEach {
+                            db.entryQueries.updateReadSynced(true, it.id)
+                        }
                     }
+
                 }
+
             }
         }
     }
@@ -216,25 +221,30 @@ class EntriesRepo(
             val notSyncedBookmarkedEntries = notSyncedEntries.filter { it.ext_bookmarked }
 
             if (notSyncedBookmarkedEntries.isNotEmpty()) {
-                api.markEntriesAsBookmarked(notSyncedBookmarkedEntries, true)
-
-                db.entryQueries.transaction {
-                    notSyncedBookmarkedEntries.forEach {
-                        db.entryQueries.updateBookmarkedSynced(true, it.id)
+                if(api.markEntriesAsBookmarked(notSyncedBookmarkedEntries, true).isSuccess)
+                {
+                    db.entryQueries.transaction {
+                        notSyncedBookmarkedEntries.forEach {
+                            db.entryQueries.updateBookmarkedSynced(true, it.id)
+                        }
                     }
+
                 }
+
             }
 
             val notSyncedNotBookmarkedEntries = notSyncedEntries.filterNot { it.ext_bookmarked }
 
             if (notSyncedNotBookmarkedEntries.isNotEmpty()) {
-                api.markEntriesAsBookmarked(notSyncedNotBookmarkedEntries, false)
-
-                db.entryQueries.transaction {
-                    notSyncedNotBookmarkedEntries.forEach {
-                        db.entryQueries.updateBookmarkedSynced(true, it.id)
+                if (api.markEntriesAsBookmarked(notSyncedNotBookmarkedEntries, false).isSuccess)
+                {
+                    db.entryQueries.transaction {
+                        notSyncedNotBookmarkedEntries.forEach {
+                            db.entryQueries.updateBookmarkedSynced(true, it.id)
+                        }
                     }
                 }
+
             }
         }
     }
