@@ -166,7 +166,7 @@ class HnEntriesFragment : Fragment(), OnItemReselectedListener {
             }
 
             if (state is HnEntriesModel.State.ShowingCachedEntries) {
-                title = state.entries[0].title
+                title = "Comments"
             }
 
             updateSettingsButton()
