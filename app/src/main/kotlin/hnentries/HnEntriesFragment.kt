@@ -1,6 +1,5 @@
 package hnentries
 
-import android.graphics.Rect
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.MenuItem
@@ -36,7 +35,7 @@ class HnEntriesFragment : Fragment(), OnItemReselectedListener {
 
 
     private val adapter by lazy {
-        HnEntriesAdapter(requireActivity()) { onListItemClick(it) }
+        HnEntriesAdapter(requireActivity()) { item, position -> onListItemClick(item, position) }
             .apply { scrollToTopOnInsert() }
     }
 
@@ -132,7 +131,7 @@ class HnEntriesFragment : Fragment(), OnItemReselectedListener {
                     message.text = "EMPTY"
                 }
 
-                adapter.submitList(state.entries) { if (state.scrollToTop) scrollToTop() }
+                adapter.submitList(state.entries) { binding.list.scrollToPosition(model.getPosition(adapter.currentList[0].id)) }
                 if (adapter.currentList[0].title.isEmpty())
                 {
                     binding.fab.show()
@@ -175,9 +174,10 @@ class HnEntriesFragment : Fragment(), OnItemReselectedListener {
         binding.list.layoutManager?.scrollToPosition(0)
     }
 
-    private fun onListItemClick(item: HnEntriesAdapter.Item) {
+    private fun onListItemClick(item: HnEntriesAdapter.Item, pos: Int) {
         if (item.kidsCount > 0) {
             get<ConfRepo>().update { it.copy(current_hn_id = item.id) }
+            model.set(adapter.currentList[0].id, pos)
             val action = HnEntriesFragmentDirections.actionHnEntriesFragmentSelf()
             findNavController().navigate(action)
         }else{

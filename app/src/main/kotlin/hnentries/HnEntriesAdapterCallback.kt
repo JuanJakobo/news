@@ -1,5 +1,5 @@
 package hnentries
 
 fun interface HnEntriesAdapterCallback {
-    fun onItemClick(item: HnEntriesAdapter.Item)
+    fun onItemClick(item: HnEntriesAdapter.Item, pos: Int)
 }

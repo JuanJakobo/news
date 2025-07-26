@@ -30,6 +30,12 @@ class HnEntriesModel(
     val state = _state.asStateFlow()
     var update = true
 
+    fun set(a: Long, b: Int){
+        hnDownload.emptyMutableMap[a] = b
+    }
+    fun getPosition(hnEntryId: Long) : Int {
+        return hnDownload.emptyMutableMap[hnEntryId] ?: 0
+    }
     private var scrollToTopNextTime = false
 
     init {
@@ -146,8 +152,8 @@ class HnEntriesModel(
                 id =  parent,
                 time = time,
                 title = title ?: "",
-                by = "",
-                text = "Go back",
+                by = by_,
+                text = "",
                 kidsCount = kidsCount
             )
 

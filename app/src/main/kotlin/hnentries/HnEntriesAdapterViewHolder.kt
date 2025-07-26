@@ -47,17 +47,11 @@ class HnEntriesAdapterViewHolder(
 
         }
 
-        if (item.text == "Go back")
-        {
-            headerText.isVisible = false
-            contentText.text = item.text
-        }else
-        {
-            headerText.text = " ${item.by} | ${dateString} ago | ${item.kidsCount} comments"
-            contentText.text = Html.fromHtml(item.text, Html.FROM_HTML_MODE_COMPACT).toString()
+        headerText.text = " ${item.by} ${dateString} ago"
+        commentCountText.text = "${item.kidsCount} comments"
+        contentText.text = Html.fromHtml(item.text, Html.FROM_HTML_MODE_COMPACT).toString()
 
-        }
 
-        root.setOnClickListener { callback.onItemClick(item) }
+        root.setOnClickListener { callback.onItemClick(item, layoutPosition) }
     }
 }
