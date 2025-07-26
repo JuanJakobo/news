@@ -60,6 +60,7 @@ class HnEntriesFragment : Fragment(), OnItemReselectedListener {
 
         initSwipeRefresh()
         initList()
+        binding.fab.hide()
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -143,6 +144,16 @@ class HnEntriesFragment : Fragment(), OnItemReselectedListener {
 
                 seenEntries.clear()
                 adapter.submitList(state.entries) { if (state.scrollToTop) scrollToTop() }
+                if (adapter.currentList[0].title.isEmpty())
+                {
+                    binding.fab.show()
+                    binding.fab.setOnClickListener {
+                        adapter.currentList[0]
+                        get<ConfRepo>().update { it.copy(current_hn_id = (adapter.currentList[0]).parent) }
+                        val action = HnEntriesFragmentDirections.actionHnEntriesFragmentSelf()
+                        findNavController().navigate(action)
+                    }
+                }
 
                 binding.list.removeOnScrollListener(trackingListener)
             }
