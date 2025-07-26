@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.koin.android.annotation.KoinViewModel
 import sync.HnDownload
+import sync.HnDownload.State
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
@@ -53,6 +54,7 @@ class HnEntriesModel(
     private suspend fun updateState(conf: Conf, syncState: HnDownload.State) {
         when (syncState) {
             is HnDownload.State.InitialSync -> _state.update { State.InitialSync(syncState.current, syncState.total) }
+            is HnDownload.State.StartSync -> _state.update { State.StartSync(syncState.current, syncState.total) }
 
             is HnDownload.State.Updated -> {
                 val scrollToTop = scrollToTopNextTime
@@ -145,16 +147,18 @@ class HnEntriesModel(
                 title = title ?: "",
                 by = by_,
                 text = final,
-                kidsCount = kidsCount
+                kidsCount = kidsCount,
+                parent = parent
             )
         }else{
             return HnEntriesAdapter.Item(
-                id =  parent,
+                id =  id,
                 time = time,
                 title = title ?: "",
                 by = by_,
                 text = "",
-                kidsCount = kidsCount
+                kidsCount = kidsCount,
+                parent = parent
             )
 
         }
@@ -164,22 +168,13 @@ class HnEntriesModel(
     sealed class State {
 
         data class InitialSync(val current: Long, val total: Int) : State()
-
+        data class StartSync(val current: Long, val total: Int) : State()
         object LoadingCachedEntries : State()
-
         data class ShowingCachedEntries(
             val entries: List<HnEntriesAdapter.Item>,
             val scrollToTop: Boolean = false,
             val conf: Conf,
         ) : State()
-
         data class FailedToSync(val cause: String) : State()
-    }
-
-    companion object {
-        private val DATE_TIME_FORMAT = DateTimeFormatter.ofLocalizedDateTime(
-            FormatStyle.MEDIUM,
-            FormatStyle.SHORT,
-        )
     }
 }
