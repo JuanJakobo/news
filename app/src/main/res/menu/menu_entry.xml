@@ -5,9 +5,9 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <item
-        android:id="@+id/comments"
-        android:icon="@drawable/ic_comment_24"
-        android:title="@string/view_comments"
+        android:id="@+id/openInBrowser"
+        android:icon="@drawable/ic_baseline_open_in_browser_24"
+        android:title="@string/open_in_browser"
         android:visible="false"
         app:showAsAction="ifRoom"
         tools:visible="true" />

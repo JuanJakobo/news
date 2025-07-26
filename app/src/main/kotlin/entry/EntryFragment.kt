@@ -115,21 +115,21 @@ class EntryFragment : Fragment() {
 
                 is EntryModel.State.Success -> {
                     menu.findItem(R.id.toggleBookmarked)?.isVisible = true
-                    menu.findItem(R.id.comments)?.apply {
-                        isVisible = state.entry.ext_comments_url.isNotBlank()
-                        setOnMenuItemClickListener {
-                            if (state.entry.ext_comments_url.contains("https://news.ycombinator.com/item")) {
-                                val currentHnId =state.entry.ext_comments_url.substringAfter("id=").toLong()
-                                get<ConfRepo>().update { it.copy(current_hn_id = currentHnId, mf_entry_id = state.entry.id) }
-                                val action = EntryFragmentDirections.actionEntriesFragmentToHnEntriesFragment()
-                                findNavController().navigate(action)
-                            }else{
+                    menu.findItem(R.id.openInBrowser)?.apply {
+                        val firstHtmlLink = state.entryLinks.firstOrNull { it.rel is AtomLinkRel.Alternate && it.type == "text/html" }
+                        if (firstHtmlLink != null) {
+                            isVisible = true
+                            setOnMenuItemClickListener {
                                 openUrl(
-                                    state.entry.ext_comments_url,
+                                    firstHtmlLink.href.toString(),
                                     model.conf.value.use_built_in_browser
                                 )
+                                true
                             }
-                            true
+                        }
+                        else
+                        {
+                            isVisible = false
                         }
                     }
                     menu.findItem(R.id.feedSettings)?.isVisible = true
@@ -168,19 +168,23 @@ class EntryFragment : Fragment() {
                             )
                         })
 
-                    val firstHtmlLink =
-                        state.entryLinks.firstOrNull { it.rel is AtomLinkRel.Alternate && it.type == "text/html" }
-
-                    if (firstHtmlLink == null) {
-                        fab.hide()
-                    } else {
+                    if (state.entry.ext_comments_url.isNotBlank()) {
                         fab.show()
                         fab.setOnClickListener {
-                            openUrl(
-                                firstHtmlLink.href.toString(),
-                                model.conf.value.use_built_in_browser
-                            )
+                            if (state.entry.ext_comments_url.contains("https://news.ycombinator.com/item")) {
+                                val currentHnId =state.entry.ext_comments_url.substringAfter("id=").toLong()
+                                get<ConfRepo>().update { it.copy(current_hn_id = currentHnId, mf_entry_id = state.entry.id) }
+                                val action = EntryFragmentDirections.actionEntriesFragmentToHnEntriesFragment()
+                                findNavController().navigate(action)
+                            }else{
+                                openUrl(
+                                    state.entry.ext_comments_url,
+                                    model.conf.value.use_built_in_browser
+                                )
+                            }
                         }
+                    } else {
+                        fab.hide()
                     }
                 }
 
