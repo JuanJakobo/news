@@ -34,7 +34,6 @@ class HnEntriesFragment : Fragment(), OnItemReselectedListener {
     private var _binding: FragmentHnEntriesBinding? = null
     private val binding get() = _binding!!
 
-    private val seenEntries = mutableSetOf<HnEntriesAdapter.Item>()
 
     private val adapter by lazy {
         HnEntriesAdapter(requireActivity()) { onListItemClick(it) }
@@ -49,7 +48,7 @@ class HnEntriesFragment : Fragment(), OnItemReselectedListener {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?,
-    ): View? {
+    ): View {
 
         _binding = FragmentHnEntriesBinding.inflate(inflater, container, false)
         return binding.root
@@ -66,15 +65,6 @@ class HnEntriesFragment : Fragment(), OnItemReselectedListener {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 model.state.collect { binding.setState(it) }
             }
-        }
-    }
-    override fun onStop() {
-        super.onStop()
-
-        val state = model.state.value
-
-        if (state is HnEntriesModel.State.ShowingCachedEntries && state.conf.mark_scrolled_entries_as_read) {
-            seenEntries.clear()
         }
     }
 
@@ -142,7 +132,6 @@ class HnEntriesFragment : Fragment(), OnItemReselectedListener {
                     message.text = "EMPTY"
                 }
 
-                seenEntries.clear()
                 adapter.submitList(state.entries) { if (state.scrollToTop) scrollToTop() }
                 if (adapter.currentList[0].title.isEmpty())
                 {
@@ -237,13 +226,6 @@ class HnEntriesFragment : Fragment(), OnItemReselectedListener {
                 if (layoutManager.findLastVisibleItemPosition() == RecyclerView.NO_POSITION) {
                     return
                 }
-
-                val visibleEntries =
-                    (layoutManager.findFirstVisibleItemPosition()..layoutManager.findLastVisibleItemPosition()).map {
-                        adapter.currentList[it]
-                    }
-
-                seenEntries.addAll(visibleEntries)
             }
         }
     }
