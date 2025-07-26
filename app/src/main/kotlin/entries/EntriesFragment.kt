@@ -216,7 +216,8 @@ class EntriesFragment : Fragment(), OnItemReselectedListener {
                 }
             }
             is HnDownload.State.FailedToSync -> {
-                Toast.makeText(activity, state.cause, Toast.LENGTH_SHORT).show()
+                progressDialog?.hide()
+                showErrorDialog(state.cause)
             }
             else  -> {
 

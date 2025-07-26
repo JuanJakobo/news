@@ -167,16 +167,16 @@ class EntriesModel(
     fun download(){
         viewModelScope.launch {
             val entries = entriesRepo.selectByBookmarked(true).first()
+            hnDownload.state.update { HnDownload.State.Idle }
 
             for (entry in entries)
             {
-                if (!entry.downloaded)
+                if (entry.ext_comments_url.contains("https://news.ycombinator.com/item") &&
+                    !entry.downloaded &&
+                    hnDownload.state.value !is HnDownload.State.FailedToSync)
                 {
-                    if (entry.ext_comments_url.contains("https://news.ycombinator.com/item")) {
-
                         val id = entry.ext_comments_url.substringAfter("id=").toLong()
                         hnDownload.down(id, entry.id)
-                    }
                 }
             }
         }

@@ -30,6 +30,8 @@ class HnEntriesFragment : Fragment(), OnItemReselectedListener {
 
     private val model: HnEntriesModel by viewModel()
 
+    private var total: Int = 0
+
     private var _binding: FragmentHnEntriesBinding? = null
     private val binding get() = _binding!!
 
@@ -98,6 +100,7 @@ class HnEntriesFragment : Fragment(), OnItemReselectedListener {
         animateVisibilityChanges(
             views = listOf(toolbar, progress, message, retry, swipeRefresh),
             visibleViews = when (state) {
+                is HnEntriesModel.State.StartSync -> listOf(toolbar, progress)
                 is HnEntriesModel.State.InitialSync -> listOf(toolbar, progress)
                 is HnEntriesModel.State.FailedToSync -> listOf(toolbar, retry)
                 is HnEntriesModel.State.LoadingCachedEntries -> listOf(toolbar, progress)
@@ -108,9 +111,16 @@ class HnEntriesFragment : Fragment(), OnItemReselectedListener {
         updateToolbar(state)
 
         when (state) {
+            is HnEntriesModel.State.StartSync -> {
+                total = state.total
+                var msg = "Downloading comments"
+                msg += "\n Getting ${state.current} of $total"
+                message.showSmooth()
+                message.text = msg
+            }
             is HnEntriesModel.State.InitialSync -> {
                 var msg = "Downloading comments"
-                msg += "\n Getting ${state.current} of ${state.total} "
+                msg += "\n Getting ${state.current} of $total"
 
                 message.showSmooth()
                 message.text = msg

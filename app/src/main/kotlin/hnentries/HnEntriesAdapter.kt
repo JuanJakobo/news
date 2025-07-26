@@ -30,6 +30,7 @@ class HnEntriesAdapter(
 
     data class Item(
         val id: Long,
+        val parent: Long,
         val time: Long,
         val title: String,
         val by: String,
