@@ -1,11 +1,7 @@
 package hnentries
 
-import android.os.Build
-import android.util.DisplayMetrics
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import android.view.WindowManager
-import androidx.core.content.getSystemService
 import androidx.fragment.app.FragmentActivity
 import androidx.recyclerview.widget.ListAdapter
 import co.appreactor.news.databinding.ListItemHnEntryBinding
@@ -30,26 +26,6 @@ class HnEntriesAdapter(
 
     override fun onBindViewHolder(holder: HnEntriesAdapterViewHolder, position: Int) {
         holder.bind(getItem(position))
-    }
-    private fun screenWidth(): Int {
-        return when {
-            Build.VERSION.SDK_INT >= 31 -> {
-                val windowManager = activity.getSystemService<WindowManager>()!!
-                windowManager.currentWindowMetrics.bounds.width()
-            }
-            Build.VERSION.SDK_INT >= 30 -> {
-                val displayMetrics = DisplayMetrics()
-                @Suppress("DEPRECATION")
-                activity.display?.getRealMetrics(displayMetrics)
-                displayMetrics.widthPixels
-            }
-            else -> {
-                val displayMetrics = DisplayMetrics()
-                @Suppress("DEPRECATION")
-                activity.windowManager.defaultDisplay.getMetrics(displayMetrics)
-                displayMetrics.widthPixels
-            }
-        }
     }
 
     data class Item(
