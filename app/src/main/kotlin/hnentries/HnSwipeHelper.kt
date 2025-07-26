@@ -12,15 +12,12 @@ abstract class HnSwipeHelper(
     private val context: Context,
     @DrawableRes
     swipeLeftIconResId: Int,
-    @DrawableRes
-    swipeRightIconResId: Int,
 ) : ItemTouchHelper.SimpleCallback(
     0,
-    ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT,
+    ItemTouchHelper.LEFT,
 ) {
 
     private val swipeLeftIcon = ContextCompat.getDrawable(context, swipeLeftIconResId)!!
-    private val swipeRightIcon = ContextCompat.getDrawable(context, swipeRightIconResId)!!
 
     override fun onMove(
         recyclerView: RecyclerView,
@@ -55,14 +52,6 @@ abstract class HnSwipeHelper(
             )
 
             swipeLeftIcon.draw(c)
-        } else if (dX > 0) {
-            val iconLeft = itemView.left + iconMargin
-            val iconTop = itemView.top + (itemHeight - swipeRightIcon.intrinsicHeight) / 2
-            val iconRight = itemView.left + iconMargin + swipeRightIcon.intrinsicWidth
-            val iconBottom = iconTop + swipeRightIcon.intrinsicHeight
-
-            swipeRightIcon.setBounds(iconLeft, iconTop, iconRight, iconBottom)
-            swipeRightIcon.draw(c)
         }
 
         super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive)

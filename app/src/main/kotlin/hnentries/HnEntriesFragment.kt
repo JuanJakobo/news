@@ -1,6 +1,7 @@
 package hnentries
 
 import android.os.Bundle
+import android.text.Html
 import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
@@ -22,9 +23,13 @@ import co.appreactor.news.R
 import co.appreactor.news.databinding.FragmentHnEntriesBinding
 import com.google.android.material.navigation.NavigationBarView.OnItemReselectedListener
 import conf.ConfRepo
+import entries.EntriesFilter
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.get
 import org.koin.androidx.viewmodel.ext.android.viewModel
+import java.io.File
+import java.io.FileWriter
+import java.io.IOException
 
 class HnEntriesFragment : Fragment(), OnItemReselectedListener {
 
@@ -137,14 +142,20 @@ class HnEntriesFragment : Fragment(), OnItemReselectedListener {
                 adapter.submitList(state.entries) { binding.list.scrollToPosition(model.getPosition(adapter.currentList[0].id)) }
                 if (adapter.currentList[0].title.isEmpty())
                 {
-                    binding.fab.show()
                     binding.fab.setOnClickListener {
                         adapter.currentList[0]
                         get<ConfRepo>().update { it.copy(current_hn_id = (adapter.currentList[0]).parent) }
                         val action = HnEntriesFragmentDirections.actionHnEntriesFragmentSelf()
                         findNavController().navigate(action)
                     }
+                }else{
+                    binding.fab.setOnClickListener {
+                        val action = HnEntriesFragmentDirections.actionHnEntriesFragmentToBookmarksFragment(EntriesFilter.Bookmarked)
+                        findNavController().navigate(action)
+                    }
+
                 }
+                binding.fab.show()
 
                 binding.list.removeOnScrollListener(trackingListener)
             }
@@ -188,20 +199,47 @@ class HnEntriesFragment : Fragment(), OnItemReselectedListener {
         }
     }
 
+    private fun saveOrAppendTextToFile(text: String) {
+        try {
+            val externalDir = requireContext().getExternalFilesDir(null)
+
+            if (externalDir == null) {
+                Toast.makeText(context, "External storage not available", Toast.LENGTH_SHORT).show()
+                return
+            }
+
+            val file = File(externalDir, "comments.txt")
+            FileWriter(file, true).use { writer ->
+                if (file.exists()) {
+                    writer.write("\n")
+                }
+                writer.write(Html.fromHtml(text,Html.FROM_HTML_MODE_COMPACT).toString())
+            }
+
+            Toast.makeText(context, "saved comment", Toast.LENGTH_LONG).show()
+
+        } catch (e: IOException) {
+            e.printStackTrace()
+            Toast.makeText(context, "Error writing to file: ${e.message}",
+                Toast.LENGTH_SHORT).show()
+        }
+    }
+
     private fun createTouchHelper(): ItemTouchHelper? {
         return ItemTouchHelper(object : HnSwipeHelper(
             requireContext(),
-            R.drawable.ic_baseline_visibility_24,
             R.drawable.ic_baseline_bookmark_add_24,
         ) {
             override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
-                //TODO: here show user
                 val entry = adapter.currentList[viewHolder.bindingAdapterPosition]
                 when (direction) {
                     ItemTouchHelper.LEFT -> {
-                    }
+                        val text = "https://news.ycombinator.com/user?id=${entry.by}\n" +
+                                "https://news.ycombinator.com/item?id=${entry.id}\n" +
+                                "${entry.text}\n\n";
 
-                    ItemTouchHelper.RIGHT -> {
+                        saveOrAppendTextToFile(text)
+                        adapter.notifyItemChanged(viewHolder.layoutPosition)
                     }
                 }
             }
