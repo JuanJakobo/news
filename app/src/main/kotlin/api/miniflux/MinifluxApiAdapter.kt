@@ -133,8 +133,16 @@ class MinifluxApiAdapter(
         bookmarked: Boolean,
     ): Result<Unit> {
         return runCatching {
-            entries.forEach { api.putEntryBookmark(it.id.toLong()) }
+            entries.forEach {
+                val entry = api.getEntry(it.id.toLong())
+                if (entry.starred && !bookmarked || !entry.starred && bookmarked)
+                {
+                    api.putEntryBookmark(it.id.toLong())
+                }
+            }
+
         }
+
     }
 
     private fun FeedJson.toFeed(): Feed? {

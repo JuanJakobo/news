@@ -54,6 +54,11 @@ interface MinifluxApi {
     @GET("entries?starred=1&limit=0")
     suspend fun getStarredEntries(): EntriesPayload
 
+    @GET("entries/{id}")
+    suspend fun getEntry(
+        @Path("id") id: Long,
+    ): EntryJson
+
     @PUT("entries")
     suspend fun putEntryStatus(
         @Body args: PutStatusArgs,
