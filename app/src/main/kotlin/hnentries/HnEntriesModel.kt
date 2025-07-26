@@ -97,10 +97,6 @@ class HnEntriesModel(
         viewModelScope.launch { hnDownload.run(confRepo.conf.value.current_hn_id, confRepo.conf.value.mf_entry_id, update)}
     }
 
-    fun onPullRefresh() {
-        //viewModelScope.launch { hnDownload.run() }
-    }
-
     fun saveConf(newConf: (Conf) -> Conf) {
         this.confRepo.update(newConf)
     }

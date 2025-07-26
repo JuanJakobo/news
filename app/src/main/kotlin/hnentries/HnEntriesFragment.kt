@@ -58,7 +58,6 @@ class HnEntriesFragment : Fragment(), OnItemReselectedListener {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        initSwipeRefresh()
         initList()
         binding.fab.hide()
 
@@ -79,12 +78,6 @@ class HnEntriesFragment : Fragment(), OnItemReselectedListener {
         scrollToTop()
     }
 
-    private fun initSwipeRefresh() {
-        binding.swipeRefresh.apply {
-            setOnRefreshListener { model.onPullRefresh() }
-        }
-    }
-
     private fun initList() {
         if (binding.list.adapter == null) {
             binding.list.apply {
@@ -98,13 +91,13 @@ class HnEntriesFragment : Fragment(), OnItemReselectedListener {
 
     private fun FragmentHnEntriesBinding.setState(state: HnEntriesModel.State) {
         animateVisibilityChanges(
-            views = listOf(toolbar, progress, message, retry, swipeRefresh),
+            views = listOf(toolbar, progress, message, retry),
             visibleViews = when (state) {
                 is HnEntriesModel.State.StartSync -> listOf(toolbar, progress)
                 is HnEntriesModel.State.InitialSync -> listOf(toolbar, progress)
                 is HnEntriesModel.State.FailedToSync -> listOf(toolbar, retry)
                 is HnEntriesModel.State.LoadingCachedEntries -> listOf(toolbar, progress)
-                is HnEntriesModel.State.ShowingCachedEntries -> listOf(toolbar, swipeRefresh)
+                is HnEntriesModel.State.ShowingCachedEntries -> listOf(toolbar)
             },
         )
 
