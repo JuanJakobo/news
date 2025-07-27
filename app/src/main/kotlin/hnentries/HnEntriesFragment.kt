@@ -213,7 +213,7 @@ class HnEntriesFragment : Fragment(), OnItemReselectedListener {
                 if (file.exists()) {
                     writer.write("\n")
                 }
-                writer.write(Html.fromHtml(text,Html.FROM_HTML_MODE_COMPACT).toString())
+                writer.write(text)
             }
 
             Toast.makeText(context, "saved comment", Toast.LENGTH_LONG).show()
@@ -226,20 +226,24 @@ class HnEntriesFragment : Fragment(), OnItemReselectedListener {
     }
 
     private fun createTouchHelper(): ItemTouchHelper? {
-        return ItemTouchHelper(object : HnSwipeHelper(
+        return ItemTouchHelper(object : SwipeHelper(
             requireContext(),
             R.drawable.ic_baseline_bookmark_add_24,
+            R.drawable.ic_baseline_open_in_browser_24,
         ) {
             override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
                 val entry = adapter.currentList[viewHolder.bindingAdapterPosition]
+                val text = Html.fromHtml(entry.text,Html.FROM_HTML_MODE_COMPACT).toString()
                 when (direction) {
                     ItemTouchHelper.LEFT -> {
                         val text = "https://news.ycombinator.com/user?id=${entry.by}\n" +
                                 "https://news.ycombinator.com/item?id=${entry.id}\n" +
-                                "${entry.text}\n\n";
+                                "${text}\n\n";
 
                         saveOrAppendTextToFile(text)
                         adapter.notifyItemChanged(viewHolder.layoutPosition)
+                    }
+                    ItemTouchHelper.RIGHT -> {
                     }
                 }
             }
