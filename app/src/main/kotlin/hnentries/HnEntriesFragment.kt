@@ -1,5 +1,6 @@
 package hnentries
 
+import android.content.Context
 import android.os.Bundle
 import android.text.Html
 import android.view.LayoutInflater
@@ -7,6 +8,7 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.graphics.drawable.DrawerArrowDrawable
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -18,6 +20,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.OnScrollListener
 import anim.animateVisibilityChanges
+import entries.SwipeHelper
 import anim.showSmooth
 import co.appreactor.news.R
 import co.appreactor.news.databinding.FragmentHnEntriesBinding
@@ -25,11 +28,13 @@ import com.google.android.material.navigation.NavigationBarView.OnItemReselected
 import conf.ConfRepo
 import entries.EntriesFilter
 import kotlinx.coroutines.launch
+import navigation.openUrl
 import org.koin.android.ext.android.get
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import java.io.File
 import java.io.FileWriter
 import java.io.IOException
+import java.util.regex.Pattern
 
 class HnEntriesFragment : Fragment(), OnItemReselectedListener {
 
@@ -225,6 +230,55 @@ class HnEntriesFragment : Fragment(), OnItemReselectedListener {
         }
     }
 
+    fun extractUrls(text: String): List<String> {
+        val urls = mutableListOf<String>()
+        val SIMPLE_URL_PATTERN = Pattern.compile(
+            "(https?://[^\\s]+|www\\.[^\\s]+|[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}[^\\s]*)",
+            Pattern.CASE_INSENSITIVE
+        )
+        val matcher = SIMPLE_URL_PATTERN.matcher(text)
+
+        while (matcher.find()) {
+            var url = matcher.group(1) ?: continue
+
+            if (url.startsWith("www.", ignoreCase = true)) {
+                url = "https://$url"
+            }
+
+            url = url.trimEnd('.', ',', '!', '?', ';', ')')
+
+            if (!urls.contains(url)) {
+                urls.add(url)
+            }
+        }
+
+        return urls
+    }
+
+    fun showUrlSelectionDialog(context: Context, text: String) {
+        val urls = extractUrls(text)
+
+        if (urls.isEmpty()) {
+            AlertDialog.Builder(context)
+                .setTitle("No URLs Found")
+                .setMessage("No URLs were found in the provided text.")
+                .setPositiveButton("OK") { dialog, _ -> dialog.dismiss() }
+                .show()
+            return
+        }
+        val urlArray = urls.toTypedArray()
+
+        AlertDialog.Builder(context)
+            .setTitle("Select URL to Open")
+            .setItems(urlArray) { dialog, which ->
+                val selectedUrl = urls[which]
+                openUrl(selectedUrl, true)
+                dialog.dismiss()
+            }
+            .setNegativeButton("Cancel") { dialog, _ -> dialog.dismiss() }
+            .show()
+    }
+
     private fun createTouchHelper(): ItemTouchHelper? {
         return ItemTouchHelper(object : SwipeHelper(
             requireContext(),
@@ -244,6 +298,9 @@ class HnEntriesFragment : Fragment(), OnItemReselectedListener {
                         adapter.notifyItemChanged(viewHolder.layoutPosition)
                     }
                     ItemTouchHelper.RIGHT -> {
+                        showUrlSelectionDialog(context!!, text)
+                        adapter.notifyItemChanged(viewHolder.layoutPosition)
+
                     }
                 }
             }
